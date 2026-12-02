@@ -121,9 +121,13 @@ public class OpMultiply extends Operator {
 		if (leftOperand instanceof String && rightOperand instanceof Integer) {
 			String text = (String) leftOperand;
 			int count = (Integer) rightOperand;
-			int requestedSize = text.length() * count;
-			checkRepeatedTextSize(requestedSize);
+			checkRepeatedTextSize(text, count);
 			state.trackOperation();
+			if (text.isEmpty() || count == 0) {
+				return new TypedValue("");
+			}
+			// Safe to compute as an int: checkRepeatedTextSize() bounds the product.
+			int requestedSize = text.length() * count;
 			StringBuilder result = new StringBuilder(requestedSize);
 			for (int i = 0; i < count; i++) {
 				result.append(text);
@@ -134,9 +138,10 @@ public class OpMultiply extends Operator {
 		return state.operate(Operation.MULTIPLY, leftOperand, rightOperand);
 	}
 
-	private void checkRepeatedTextSize(int requestedSize) {
-		if (requestedSize > MAX_REPEATED_TEXT_SIZE) {
-			throw new SpelEvaluationException(getStartPosition(),
+	private void checkRepeatedTextSize(String text, int count) {
+		long result = (long) text.length() * (long) count;
+		if (result < 0 || result > MAX_REPEATED_TEXT_SIZE) {
+			throw new SpelEvaluationException(getRightOperand().getStartPosition(),
 					SpelMessage.MAX_REPEATED_TEXT_SIZE_EXCEEDED, MAX_REPEATED_TEXT_SIZE);
 		}
 	}
