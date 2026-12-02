@@ -655,6 +655,20 @@ class EvaluationTests extends AbstractExpressionTests {
 					.satisfies(ex -> assertThat(ex.getMessageCode()).isEqualTo(SpelMessage.MAX_REGEX_LENGTH_EXCEEDED));
 		}
 
+		/**
+		 * The inline list tracks 3 operations (1 for the list and 1 for each element),
+		 * and the between operator tracks 1 operation for each comparison.
+		 */
+		@ParameterizedTest
+		@CsvSource({
+			"0,  4",
+			"5,  5",
+			"11, 5"
+		})
+		void betweenOperatorTracksEachComparison(int value, int expectedOperations) {
+			assertMaxOperations("#root between {1, 10}", value, expectedOperations);
+		}
+
 	}
 
 	@Nested
